@@ -587,6 +587,7 @@ input::placeholder { color: #4e5d52; opacity: 1; }
   border-radius: .65rem;
   text-align: left;
 }
+#session-end-board-note { margin: .65rem 0 0; font-weight: 600; }
 #session-end-dialog .finish-actions { margin-top: 1rem; }
 
 .planner-intro a { color: var(--lime); font-weight: 700; text-underline-offset: .15em; }

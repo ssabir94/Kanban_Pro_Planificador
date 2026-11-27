@@ -167,6 +167,8 @@ function refreshSessionPlan(completedTaskId) {
 
   // Preparar el rellotge amb tot el temps disponible si hi ha alguna tasca al pla.
   setTimerPlan(selected.length ? sessionBudget : null);
+  // Si el temps s’ha esgotat, comprovar si les targetes del pla ja estan totes fetes.
+  if (expiredSession) renderExpiredClock();
   const used = selected.reduce((total, task) => total + task.minutes, 0);
   plannerTasks.replaceChildren();
   plannerUsage.hidden = selected.length === 0;
@@ -310,7 +312,7 @@ function startPlannerTour(event) {
         element: '#session-timer',
         popover: {
           title: 'Què passa quan s’acaba el temps?',
-          description: 'Si vols veure l’avís final, tanca el tutorial i fes un pla d’<strong>1 minut</strong> amb «Comprovar el títol del projecte» o amb una tasca teva d’1 minut. Prem <strong>Inicia la sessió</strong> i deixa la tasca pendent. Quan el rellotge arriba a <strong>00:00</strong>, s’obre l’avís amb la feina que et queda. Des d’allà pots tornar al tauler o planificar una altra sessió.'
+          description: 'Per provar l’avís, inicia una sessió d’<strong>1 minut</strong> amb una tasca d’1 minut i deixa-la pendent fins a <strong>00:00</strong>.<br><br>Prem <strong>Torna al tauler</strong> per continuar. Si acabes totes les tasques del pla, veuràs <strong>Missió complerta!</strong>. Amb <strong>Veure resum</strong> recuperes l’avís. <strong>Prepara una altra sessió</strong> et porta als minuts i conserva el resum fins que iniciïs el pla nou.'
         }
       },
       {

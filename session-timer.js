@@ -53,7 +53,10 @@ function setupSessionTimer() {
     saveWorkspace();
   });
 
-  timerClear.addEventListener('click', clearCurrentSession);
+  timerClear.addEventListener('click', () => {
+    if (expiredSession) prepareNextSession();
+    else clearCurrentSession();
+  });
 
   // Quan torna a ser visible, recalcular el temps a partir de l’hora límit.
   document.addEventListener('visibilitychange', () => {
@@ -67,18 +70,20 @@ function setupSessionTimer() {
   sessionEndDialog.addEventListener('close', () => {
     if (expiredSession) expiredSession.acknowledged = true;
     updateSessionTab();
-    if (sessionEndDialog.returnValue === 'plan') {
-      clearCurrentSession();
-      return;
-    } else {
-      board.focus();
-    }
     saveWorkspace();
+    if (sessionEndDialog.returnValue === 'plan') prepareNextSession();
+    else board.focus();
   });
   // Esperar que es tanqui una curiositat o una altra celebració abans de mostrar el resum.
   document.addEventListener('close', event => {
     if (event.target !== sessionEndDialog && !expiredSession?.acknowledged) showSessionEnd();
   }, true);
+}
+
+// Buidar només el camp d’entrada. El selector substitueix la sessió quan se’n confirma una de nova.
+function prepareNextSession() {
+  sessionMinutes.value = '';
+  sessionMinutes.focus();
 }
 
 // Esborrar el pla i el temps desats sense tocar les tasques, l’ordre del tauler ni les curiositats.
@@ -100,15 +105,20 @@ function setTimerPlan(minutes) {
 
 // Aturar la sessió iniciada quan s’acaba l’última tasca del pla i mostrar el temps que ha sobrat.
 function finishSessionTimer(taskId) {
-  if (!activeSessionIds.includes(taskId)) return;
-  const activeTasks = state.filter(task => activeSessionIds.includes(task.id));
-  if (activeTasks.length !== activeSessionIds.length || activeTasks.some(task => task.status !== 'done')) return;
+  if (expiredSession || !activeSessionIds.includes(taskId) || !areSessionTasksDone()) return;
   if (timerDeadline !== null) updateSessionTimer();
   if (!(remainingMilliseconds > 0)) return;
 
   stopSessionClock();
   sessionFinished = true;
   renderFinishedClock();
+}
+
+// Comptar només les tasques originals del pla. Si se n’ha eliminat una, el pla queda incomplet.
+function areSessionTasksDone() {
+  return activeSessionIds.length > 0 && activeSessionIds.every(id =>
+    state.some(task => task.id === id && task.status === 'done')
+  );
 }
 
 // Mostrar el temps sobrant i mantenir a mà la neteja de la sessió.
@@ -126,6 +136,7 @@ function renderTimerReady() {
   timerToggle.hidden = false;
   timerToggle.disabled = !ready;
   timerToggle.textContent = 'Inicia la sessió';
+  timerClear.textContent = 'Neteja la sessió';
   timerClear.hidden = !ready;
   timerStatus.textContent = ready
     ? 'Quan estiguis a punt, inicia el compte enrere.'
@@ -205,14 +216,18 @@ function restoreSessionTimer() {
   }
 }
 
-// Oferir accés al resum un cop s’ha esgotat el temps.
+// Permetre consultar el resum o preparar un altre pla un cop s’ha esgotat el temps.
 function renderExpiredClock() {
   updateSessionTab();
   displayRemainingTime(0);
-  timerStatus.textContent = 'S’ha acabat el temps de la sessió.';
+  planCompleted.hidden = !areSessionTasksDone();
+  timerStatus.textContent = planCompleted.hidden
+    ? 'S’ha acabat el temps de la sessió.'
+    : 'Has completat el pla després d’esgotar el temps.';
   timerToggle.hidden = false;
   timerToggle.textContent = 'Veure resum';
   timerToggle.disabled = false;
+  timerClear.textContent = 'Prepara una altra sessió';
   timerClear.hidden = false;
 }
 
@@ -221,10 +236,9 @@ function showSessionEnd() {
   const { completed, total, pending, removed } = expiredSession;
   const summary = document.getElementById('session-end-summary');
   const progress = total === 1
-    ? (completed ? 'Has completat la tasca del pla.' : (removed ? 'Has eliminat la tasca del pla.' : 'La tasca del pla ha quedat pendent de completar.'))
-    : 'Has completat ' + completed + ' de les ' + total + ' tasques del pla.';
-  summary.textContent = progress
-    + (pending.length ? ' Et queda feina pendent:' : ' El tauler està disponible per continuar.')
+    ? (completed ? 'la tasca del pla ja estava feta.' : (removed ? 'la tasca del pla s’havia eliminat.' : 'la tasca del pla estava pendent.'))
+    : 'havies completat ' + completed + ' de les ' + total + ' tasques del pla.';
+  summary.textContent = 'En arribar a 00:00, ' + progress
     + (removed && total > 1 ? ' Tasques eliminades durant la sessió: ' + removed + '.' : '');
   const list = document.getElementById('session-end-pending');
   list.replaceChildren(...pending.map(title => {
@@ -233,6 +247,7 @@ function showSessionEnd() {
     return row;
   }));
   list.hidden = pending.length === 0;
+  document.getElementById('session-end-board-note').hidden = list.hidden;
   sessionEndDialog.returnValue = '';
   sessionEndDialog.showModal();
   taskMotion()?.fromTo(sessionEndDialog, { opacity: .5, y: 14, scale: .96 }, {

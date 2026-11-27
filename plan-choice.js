@@ -70,7 +70,9 @@ function openPlanChoice(minutes) {
   } else if (suggested.length) {
     choiceIntro.textContent = 'Les tasques recomanades ja són al pla. Pots afegir-ne o treure’n abans de començar.';
   }
-  if (timerDeadline !== null || (remainingMilliseconds > 0 && !sessionFinished)) {
+  if (expiredSession) {
+    choiceIntro.textContent += ' El resum anterior es conserva fins que iniciïs la nova sessió.';
+  } else if (timerDeadline !== null || (remainingMilliseconds > 0 && !sessionFinished)) {
     choiceIntro.textContent += ' Si comences una sessió nova, el rellotge partirà dels minuts nous.';
   }
 

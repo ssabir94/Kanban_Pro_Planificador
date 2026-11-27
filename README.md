@@ -16,7 +16,9 @@ Obro `index.html` amb Live Server. Les llibreries i els fitxers de llicència s�
 
 1. Escric **1 minut** i premo **Mostra les tasques**. Amb el tauler de mostra, el pla marca **Comprovar el títol del projecte**. Si ja he completat aquesta tasca, en creo una de nova d’1 minut.
 2. Premo **Inicia la sessió** i deixo la tasca pendent fins que el rellotge arriba a **00:00**.
-3. Comprovo que la pestanya mostra **Temps esgotat** i que l’avís inclou la tasca pendent. Puc tornar al tauler o preparar una altra sessió. Per descartar el pla i el rellotge, faig servir **Neteja la sessió**.
+3. Comprovo que la pestanya mostra **Temps esgotat** i que l’avís inclou la tasca pendent. Premo **Torna al tauler** i torno a obrir l’avís amb **Veure resum**.
+4. Premo **Prepara una altra sessió** i introdueixo els minuts. Puc tancar el selector i recuperar el resum anterior amb **Veure resum**. Quan confirmo amb **Inicia la sessió**, el nou pla substitueix l’anterior. La tasca pendent continua al tauler i la puc tornar a triar.
+5. Si acabo la feina després de `00:00`, també veig **Missió complerta!** quan totes les tasques del pla estan completades. El rellotge queda a `00:00` i el resum conserva l’estat que tenien les tasques quan s’ha acabat el temps.
 
 Si passo totes les tasques del pla a **Completat** abans d’hora, veig **«Missió complerta!»** i el temps sobrant.
 
@@ -75,7 +77,7 @@ En aquest cas, `result.feasible` és `true` i les claus `task_106` i `task_107` 
 3. **Confirmar el pla.** El selector marca les recomanades. Quan canvio la selecció amb **+** o **−**, el codi suma les durades i avisa si hi falten minuts. En iniciar la sessió, `plannedTaskIds` recull els ID de la selecció confirmada.
 4. **Actualitzar el tauler i el pla.** Els ID permeten anar des del pla a la targeta mitjançant `data-task-id`. Quan completo una tasca, es mou a **Completat** i surt del pla. El rellotge s’atura si he acabat totes les tasques de la sessió abans d’hora.
 
-`session-timer.js` desa l’hora límit i calcula el temps restant amb `Date.now()`. El resum es basa en les tasques que formaven part del pla en iniciar la sessió. Deso les tasques, l’ordre del tauler, la sessió i els desbloquejos amb `localStorage`. Així els recupero quan recarrego la pàgina al mateix navegador. **Neteja la sessió** elimina els minuts, el pla i el resum desats. El tauler i les curiositats es mantenen. El desament és una ampliació del projecte final. A l’AC6, en recarregar la pàgina es recuperaven les tasques inicials.
+`session-timer.js` desa l’hora límit i calcula el temps restant amb `Date.now()`. El resum es basa en les tasques que formaven part del pla en iniciar la sessió. Deso les tasques, l’ordre del tauler, la sessió i els desbloquejos amb `localStorage`. Així els recupero quan recarrego la pàgina al mateix navegador. Quan s’esgota el temps, **Prepara una altra sessió** buida el camp de minuts i deixa el resum disponible. El selector confirma la substitució quan premo **Inicia la sessió**. En els altres estats del rellotge, **Neteja la sessió** descarta la sessió desada. El tauler i les curiositats es mantenen. El desament és una ampliació del projecte final. A l’AC6, en recarregar la pàgina es recuperaven les tasques inicials.
 
 ## Funcionalitat 2 · Tutorial amb Driver.js
 
@@ -87,7 +89,7 @@ Obro el mateix tutorial des d’**Ajuda** a la capçalera o des de **Mira el tut
 | 2. Estima quant trigaràs | El camp de durada que necessita una tasca per entrar al pla. |
 | 3. Indica el temps disponible | El camp on escric els minuts de la sessió. |
 | 4. Tria les tasques i comença | El botó **Mostra les tasques** i com reviso la recomanació amb **+** i **−** abans d’iniciar-la. |
-| 5. Què passa quan s’acaba el temps? | El rellotge i la prova d’**1 minut** amb una tasca que deixo pendent fins al final. |
+| 5. Què passa quan s’acaba el temps? | La prova d’**1 minut**, com torno al tauler o al resum i com preparo una altra sessió amb les tasques pendents encara al tauler. |
 | 6. Una tasca, una curiositat | El botó on puc llegir una curiositat després de completar una tasca. |
 
 Quan tanco l’ajuda, recupero el focus al mateix botó des d’on l’he oberta. [Driver.js](https://driverjs.com/)
