@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Pro · Planificador</title>
+  <link id="tab-icon" rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAm0lEQVR42mNkwALETTX/M9AAvDx9nRFdjJEeFuNzCBO9LUe3i4nelqM7golhgAHjQPgeGQx4CAx+Bxzc3sRwcHsTVeWIdgCyAeiGkSs3mgZGHTDqALo4wN6zDisbG2Chlc8IWTyaBih2ACnxTLM0QInFQyMKqBXMo02ywe0AbN0leoGXp68zDo4oGIhQgNnJhK/nSo/OKeNAd88BM0VEKDjvcAAAAAAASUVORK5CYII=">
+  <link rel="stylesheet" href="libs/driver.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Capçalera amb el comptador que actualitza app.js i el botó que obre Driver.js. -->
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <h1>Kanban Pro</h1>
+    </div>
+    <!-- MÒDUL 5: Custom Element amb Shadow DOM -->
+    <div class="header-controls">
+      <task-badge id="global-badge" count="0"></task-badge>
+      <button type="button" id="planner-help" data-start-tour><span class="help-mark" aria-hidden="true">?</span> Ajuda</button>
+    </div>
+  </header>
+
+  <!-- Les curiositats pendents es poden obrir des de la capçalera fins i tot després de tancar l’avís. -->
+  <section class="curiosity-panel" id="curiosity-panel" aria-label="Curiositats del tauler">
+    <div>
+      <p id="board-celebration" hidden>T’has guanyat un descans!</p>
+      <p id="curiosity-status" role="status" tabindex="-1">Completa una tasca per desbloquejar una curiositat.</p>
+    </div>
+    <button type="button" id="curiosity-open" disabled>Ho sabies…?</button>
+  </section>
+
+  <!-- Fitxa amb la curiositat, la pregunta i un extracte opcional de la Viquipèdia. -->
+  <dialog id="curiosity-dialog" aria-labelledby="curiosity-title">
+    <form method="dialog" class="curiosity-close">
+      <button type="submit" autofocus>Tanca</button>
+    </form>
+    <h2 id="curiosity-title"></h2>
+    <p id="curiosity-fact"></p>
+    <blockquote id="curiosity-question"></blockquote>
+    <details id="curiosity-more" hidden>
+      <summary>Més context</summary>
+      <p id="curiosity-extract"></p>
+    </details>
+    <a id="curiosity-source" target="_blank" rel="noopener noreferrer">Llegeix-ne més a la Viquipèdia ↗</a>
+  </dialog>
+
+  <!-- Avís flotant per obrir una curiositat en completar una tasca. -->
+  <aside id="curiosity-toast" class="curiosity-toast" aria-label="Curiositat desbloquejada" hidden>
+    <strong id="curiosity-toast-title">Curiositat desbloquejada!</strong>
+    <button id="curiosity-toast-read" type="button">Llegeix-la</button>
+    <button id="curiosity-toast-dismiss" type="button" aria-label="Tanca la notificació">×</button>
+  </aside>
+
+  <!-- Celebració que només s’obre quan s’acaba l’última tasca pendent. -->
+  <dialog id="board-finished-dialog" aria-labelledby="finished-title" aria-describedby="finished-count">
+    <div class="finish-emblem" aria-hidden="true"><span>✓</span></div>
+    <div class="finish-line" aria-hidden="true"></div>
+    <h2 id="finished-title">T’has guanyat un descans!</h2>
+    <p id="finished-count"></p>
+    <div class="finish-actions">
+      <button id="finish-read" type="button" class="btn-primary">Llegeix una curiositat</button>
+      <form method="dialog">
+        <button type="submit" autofocus>Torna al tauler</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Revisar les tasques recomanades i ajustar el pla abans d’iniciar el compte enrere. -->
+  <dialog id="plan-choice" aria-labelledby="plan-choice-title" aria-describedby="plan-choice-intro">
+    <div class="plan-choice-head">
+      <h2 id="plan-choice-title">2. Quines tasques vols fer?</h2>
+      <p id="plan-choice-intro">Pots afegir o treure tasques abans de començar.</p>
+    </div>
+    <p id="plan-choice-time" class="plan-choice-time" role="status"></p>
+    <ul id="plan-choice-tasks" class="plan-choice-tasks"></ul>
+    <p id="plan-choice-note" class="plan-choice-note" hidden></p>
+    <div class="plan-choice-actions">
+      <form method="dialog"><button type="submit" autofocus>Canvia els minuts</button></form>
+      <button type="button" class="btn-primary" id="plan-choice-start">Inicia la sessió</button>
+    </div>
+  </dialog>
+
+  <p class="save-status" role="status">
+    <strong>Nota</strong>
+    <span id="save-status">El tauler i la sessió es desen en aquest navegador.</span>
+  </p>
+
+  <dialog id="session-end-dialog" aria-labelledby="session-end-title" aria-describedby="session-end-summary">
+    <img class="session-end-cat" src="assets/temps-esgotat.png" width="236" height="236" alt="" decoding="async">
+    <h2 id="session-end-title">S’ha acabat el temps</h2>
+    <p id="session-end-summary"></p>
+    <ul id="session-end-pending" aria-label="Tasques pendents de la sessió"></ul>
+    <div class="finish-actions">
+      <button type="button" id="session-plan-again" class="btn-primary">Planifica una altra sessió</button>
+      <form method="dialog"><button type="submit" autofocus>Torna al tauler</button></form>
+    </div>
+  </dialog>
+
+  <!-- Formulari de l’AC6 amb una estimació de durada opcional. -->
+  <div class="form-container" id="task-entry">
+    <div class="task-entry-heading">
+      <h2>Afegeix una tasca</h2>
+      <div class="start-help">
+        <span id="start-help-prompt">Necessites ajuda per començar?</span>
+        <button type="button" id="start-help-button" data-start-tour aria-describedby="start-help-prompt">Mira el tutorial</button>
+      </div>
+    </div>
+    <form id="new-task-form" class="form-group">
+      <label for="task-title-input">Títol
+        <input type="text" id="task-title-input" placeholder="Nom de la tasca" required>
+      </label>
+      <label for="task-desc-input">Descripció
+        <input type="text" id="task-desc-input" placeholder="Què cal fer?" required>
+      </label>
+      <label for="task-status-select">Estat
+        <select id="task-status-select">
+          <option value="todo">Per fer</option>
+          <option value="in-progress">En procés</option>
+          <option value="done">Completat</option>
+        </select>
+      </label>
+      <label for="task-minutes-input">Durada estimada (min)
+        <input type="number" id="task-minutes-input" min="1" step="1" placeholder="Opcional" aria-describedby="duration-help">
+        <small id="duration-help">Cal indicar-la per incloure la tasca al pla.</small>
+      </label>
+      <button type="submit" class="btn-primary">Afegir tasca</button>
+    </form>
+  </div>
+
+  <!-- El formulari recull els minuts i planner.js mostra la proposta al costat. -->
+  <section class="planner" id="session-planner" aria-labelledby="planner-title">
+    <div class="planner-intro">
+      <h2 id="planner-title">Planifica la sessió</h2>
+      <p><a id="go-to-task-form" href="#task-entry">Afegeix tasques</a> amb una durada estimada. Indica de quants minuts disposes per veure quines pots fer en aquesta estona.</p>
+      <form id="planner-form">
+        <label for="session-minutes">1. De quant de temps disposes?</label>
+        <div class="planner-controls">
+          <div class="session-input">
+            <input id="session-minutes" type="number" min="1" step="1" required aria-describedby="session-unit">
+            <span id="session-unit">min</span>
+          </div>
+          <button type="submit" class="btn-primary">Mostra les tasques</button>
+        </div>
+      </form>
+    </div>
+    <div id="planner-result" class="planner-result">
+      <h3>Tasques del pla actual</h3>
+      <p id="planner-summary" role="status">Indica el temps disponible per veure les tasques recomanades i triar què faràs.</p>
+      <div class="planner-usage" id="planner-usage" hidden>
+        <div id="planner-timeline" class="planner-timeline" aria-hidden="true"></div>
+        <p id="planner-free"></p>
+      </div>
+      <ol id="planner-tasks"></ol>
+      <p id="planner-note" hidden></p>
+      <!-- Mostrar la celebració només quan s’han completat les tasques del pla dins del temps. -->
+      <div id="plan-completed" class="plan-completed" role="status" hidden>
+        <img src="assets/pla-completat.png" width="335" height="597" alt="" decoding="async">
+        <div>
+          <p class="plan-completed-title">Missió complerta!</p>
+          <p>Has completat totes les tasques del pla.</p>
+        </div>
+      </div>
+    </div>
+    <!-- Compte enrere que s’inicia manualment a partir del temps de la proposta. -->
+    <div class="session-timer" id="session-timer">
+      <div>
+        <h3>Compte enrere</h3>
+        <p id="timer-status" role="status">Calcula una proposta per preparar el compte enrere.</p>
+      </div>
+      <output id="timer-display" role="timer" aria-label="Temps restant">--:--</output>
+      <div class="timer-actions">
+        <button type="button" id="timer-toggle" disabled>Inicia la sessió</button>
+        <button type="button" id="timer-clear" hidden>Neteja la sessió</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Columnes del Kanban. Cada capçalera controla la visibilitat de la seva llista. -->
+  <main class="board" id="board" tabindex="-1" aria-label="Tauler de tasques">
+    <!-- Columna 1 -->
+    <section class="column" data-status="todo">
+      <h2 class="column-heading">
+        <button type="button" class="column-header" aria-expanded="true" aria-controls="todo-list">
+          <span class="column-title"><span class="status-dot" aria-hidden="true"></span>Per fer</span>
+          <span class="toggle-icon" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="column-content" id="todo-list"></div>
+    </section>
+
+    <!-- Columna 2 -->
+    <section class="column" data-status="in-progress">
+      <h2 class="column-heading">
+        <button type="button" class="column-header" aria-expanded="true" aria-controls="in-progress-list">
+          <span class="column-title"><span class="status-dot" aria-hidden="true"></span>En procés</span>
+          <span class="toggle-icon" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="column-content" id="in-progress-list"></div>
+    </section>
+
+    <!-- Columna 3 -->
+    <section class="column" data-status="done">
+      <h2 class="column-heading">
+        <button type="button" class="column-header" aria-expanded="true" aria-controls="done-list">
+          <span class="column-title"><span class="status-dot" aria-hidden="true"></span>Completat</span>
+          <span class="toggle-icon" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="column-content" id="done-list"></div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <small>© Sana Sabir</small>
+  </footer>
+
+  <!-- MÒDUL 1: TEMPLATE HTML PER A LES TARGETES -->
+  <template id="task-card-template">
+    <article class="task-card" data-task-id="" tabindex="-1">
+      <span class="plan-card-tag" hidden>Tasca del pla</span>
+      <h3 class="task-title"></h3>
+      <p class="task-desc"></p>
+      <label class="task-duration">Durada estimada (min)
+        <input class="task-minutes" type="number" min="1" step="1" placeholder="—">
+      </label>
+      <div class="actions">
+        <select class="task-status-select" aria-label="Estat de la tasca">
+          <option value="todo">Per fer</option>
+          <option value="in-progress">En procés</option>
+          <option value="done">Completat</option>
+        </select>
+        <button class="btn-up" aria-label="Pujar la tasca">↑</button>
+        <button class="btn-down" aria-label="Baixar la tasca">↓</button>
+        <button class="btn-delete">Eliminar</button>
+      </div>
+    </article>
+  </template>
+
+  <!-- Carregar primer les llibreries i després els fitxers propis. defer conserva l’ordre i espera que l’HTML estigui llegit. -->
+  <script src="libs/solver.global.js" defer></script>
+  <script src="libs/driver.js.iife.js" defer></script>
+  <script src="libs/gsap.min.js" defer></script>
+  <script src="task-effects.js" defer></script>
+  <script src="session-timer.js" defer></script>
+  <script src="curiosities.js" defer></script>
+  <script src="workspace-storage.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="planner.js" defer></script>
+  <script src="plan-choice.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,702 @@
+/* Paleta i mesures comunes del tauler. Les variables mantenen el contrast entre fons, textos i controls. */
+:root {
+  --page: #f5f5ed;
+  --surface: #fffefa;
+  --ink: #192a22;
+  --muted: #394a40;
+  --border: #909e92;
+  --control-border: #66766a;
+  --forest: #173529;
+  --green: #275840;
+  --lime: #d8ecab;
+  --radius: 1rem;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { max-width: 1392px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3.5rem) 3rem; }
+h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #256347; outline-offset: 3px; }
+
+/* Capçalera, identificació del tauler i accés al tutorial. */
+header, .brand, .header-controls {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+}
+
+header { min-height: 5.2rem; justify-content: space-between; flex-wrap: wrap; }
+.brand h1 { font-size: 1.15rem; letter-spacing: -.03em; }
+.brand-mark {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3px;
+  padding-top: .6rem;
+  border-radius: .65rem;
+  background: var(--forest);
+}
+
+.brand-mark i { width: 4px; height: 1.05rem; border-radius: 2px; background: var(--lime); }
+.brand-mark i:nth-child(2) { height: .8rem; }
+.brand-mark i:nth-child(3) { height: .55rem; }
+
+#planner-help {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem .85rem;
+  color: var(--forest);
+  background: var(--lime);
+  border: 2px solid var(--forest);
+  border-radius: .6rem;
+  font-size: .95rem;
+  font-weight: 750;
+}
+
+#planner-help:hover { background: #c4df89; }
+.help-mark {
+  display: grid;
+  place-items: center;
+  width: 1.28rem;
+  height: 1.28rem;
+  background: var(--forest);
+  color: #fff;
+  font-size: .82rem;
+  border-radius: 50%;
+}
+
+/* Planificador de dues columnes en escriptori, amb el rellotge a sota. */
+.planner {
+  display: grid;
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+  gap: 1.1rem clamp(1.3rem, 4vw, 4rem);
+  align-items: stretch;
+  color: #f4f8ed;
+  background: radial-gradient(ellipse at 0 100%, #2c503c, transparent 70%), var(--forest);
+  padding: clamp(1.3rem, 3.4vw, 2.7rem);
+  border-radius: 1.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.planner-intro { align-self: start; }
+.planner h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.05rem, 4.25vw, 3.65rem);
+  letter-spacing: -.045em;
+  line-height: 1.02;
+}
+
+.planner-intro > p { max-width: 36ch; margin: .72rem 0 1.5rem; color: #d3dfd3; line-height: 1.55; }
+#planner-form label { display: block; margin-bottom: .42rem; color: #e5eee2; font-size: .82rem; font-weight: 700; }
+.planner-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.session-input {
+  display: flex;
+  align-items: center;
+  max-width: 7.3rem;
+  border-radius: .65rem;
+  background: #fcfdf6;
+  color: var(--muted);
+  padding-right: .65rem;
+  font-size: .83rem;
+}
+
+input, select {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: .52rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: .48rem;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: .875rem;
+}
+
+#session-minutes {
+  min-height: 2.8rem;
+  padding: .5rem .7rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+#session-minutes:focus-visible, .planner-controls button:focus-visible { outline-color: #e0f2aa; }
+input::placeholder { color: #4e5d52; opacity: 1; }
+
+.btn-primary {
+  min-height: 2.5rem;
+  padding: .55rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: #fff;
+  background: var(--green);
+  font-size: .86rem;
+  font-weight: 730;
+}
+
+.btn-primary:hover { background: #1a4933; }
+.planner-controls .btn-primary { color: var(--forest); background: var(--lime); min-height: 2.8rem; padding-inline: 1.05rem; }
+.planner-controls .btn-primary:hover { background: #e8f5ca; }
+
+/* Proposta i franja proporcional. Els colors dels blocs corresponen als de la llista de tasques. */
+.planner-result {
+  --completion-photo-width: clamp(4rem, 18vw, 8.5rem);
+  position: relative;
+  min-width: 0;
+  min-height: 10rem;
+  padding: clamp(.95rem, 2vw, 1.4rem);
+  color: var(--ink);
+  background: #f9faf1;
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.planner-result h3 { font-size: .81rem; color: var(--muted); font-weight: 720; margin-bottom: .5rem; }
+#planner-summary { font-size: clamp(1.02rem, 2.2vw, 1.45rem); font-weight: 730; line-height: 1.25; letter-spacing: -.02em; }
+.planner-result:has(#planner-usage[hidden]) #planner-summary { font-size: .98rem; line-height: 1.5; max-width: 34ch; font-weight: 500; }
+.planner-usage { display: flex; align-items: center; gap: .65rem; margin: .55rem 0 .7rem; }
+.planner-timeline {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: .85rem;
+  border: 1px solid #66766a;
+  border-radius: .35rem;
+  overflow: hidden;
+}
+
+.planner-timeline span {
+  min-width: 0;
+  flex-basis: 0;
+  background: var(--block-color);
+  box-shadow: inset -1px 0 #f9faf1;
+}
+
+#planner-result [data-tone="0"] { --block-color: #285943; }
+#planner-result [data-tone="1"] { --block-color: #314857; }
+#planner-result [data-tone="2"] { --block-color: #734517; }
+#planner-result [data-tone="free"] {
+  background: repeating-linear-gradient(135deg, #f3f6ee 0 4px, #909e92 4px 5px, #f3f6ee 5px 8px);
+}
+
+#planner-free, #planner-note { color: var(--muted); font-size: .78rem; }
+#planner-tasks { margin: 0; padding: 0; list-style: none; }
+#planner-tasks li { display: flex; align-items: center; justify-content: space-between; gap: .7rem; padding: .4rem 0; border-top: 1px solid #dbe4d7; }
+#planner-tasks button { border: 0; padding: .17rem 0; color: #254c39; background: transparent; text-align: left; font-size: .87rem; font-weight: 700; }
+#planner-tasks button:hover { text-decoration: underline; }
+#planner-tasks button::after { content: ' ›'; color: #476c54; }
+#planner-tasks span { flex: none; padding: .25rem .5rem; background: var(--block-color); border-radius: .4rem; color: #fff; font-size: .75rem; font-variant-numeric: tabular-nums; }
+#planner-note { margin-top: .4rem; }
+
+/* Formulari d’alta. Les etiquetes es mantenen visibles fins i tot quan els camps tenen contingut. */
+.form-container {
+  scroll-margin-block: 1rem;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.form-group { display: grid; grid-template-columns: 1.25fr 1.55fr .8fr .95fr auto; align-items: end; gap: .7rem; }
+.form-group label { display: grid; gap: .38rem; min-width: 0; color: var(--ink); font-size: .875rem; font-weight: 720; }
+.form-group input, .form-group select { min-height: 2.75rem; background: #f6f8f3; border-color: var(--control-border); font-size: .935rem; font-weight: 550; }
+.form-group .btn-primary { min-height: 2.75rem; font-size: .925rem; }
+
+/* Columnes i targetes. Cada estat té un color, un símbol i un text. */
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.column {
+  --status: #314857;
+  --lane: #e5ebed;
+  min-width: 0;
+  border: 1px solid var(--status);
+  border-radius: var(--radius);
+  background: var(--lane);
+}
+.column[data-status="in-progress"] { --status: #734517; --lane: #f3e7d6; }
+.column[data-status="done"] { --status: #285943; --lane: #e1ede3; }
+.column-heading { font-size: 1rem; }
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: 100%;
+  padding: .85rem .95rem;
+  border: 0;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  background: var(--status);
+  color: #fff;
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 750;
+}
+.column-header:hover { background: color-mix(in srgb, var(--status), black 16%); }
+.column-header:focus-visible { outline-color: #fff; outline-offset: -5px; }
+.column-title { display: flex; align-items: center; gap: .58rem; }
+.status-dot { width: .65rem; height: .65rem; border: 2px solid #fff; border-radius: 50%; }
+.column[data-status="in-progress"] .status-dot { border-radius: 2px; transform: rotate(45deg) scale(.8); }
+.column[data-status="done"] .status-dot { width: .48rem; height: .72rem; border-width: 0 2px 2px 0; border-radius: 0; transform: rotate(45deg); }
+.toggle-icon { width: .55rem; height: .55rem; margin-right: .15rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+[aria-expanded="false"] { border-radius: calc(var(--radius) - 1px); }
+[aria-expanded="false"] .toggle-icon { transform: rotate(-45deg); }
+
+.column-content { display: grid; gap: .65rem; padding: .7rem; }
+.column-content.collapsed { display: none; }
+.column-content:empty::before { content: 'Cap tasca en aquesta columna'; display: block; padding: .9rem .65rem; border: 1px dashed var(--control-border); border-radius: .65rem; color: var(--muted); text-align: center; font-size: .85rem; font-weight: 600; }
+.task-card { padding: .85rem; border: 1px solid var(--border); border-radius: .7rem; background: var(--surface); box-shadow: 0 2px 4px rgb(24 42 33 / 7%); overflow-wrap: anywhere; }
+.task-card:focus-within { border-color: #256347; }
+.task-card.is-plan-target {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 2px var(--green);
+  background: #f1f5e8;
+}
+.plan-card-tag {
+  display: inline-block;
+  margin-bottom: .4rem;
+  padding: .15rem .48rem;
+  border-radius: .35rem;
+  background: var(--green);
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 750;
+}
+.task-card h3 { font-size: 1rem; line-height: 1.35; }
+.task-card p { color: var(--muted); font-size: .9rem; line-height: 1.45; margin-top: .3rem; }
+.task-card.completed h3 { color: var(--muted); text-decoration: line-through; }
+
+.task-duration { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; margin: .7rem 0; color: var(--ink); font-size: .85rem; font-weight: 670; }
+.task-duration input { width: 4.5rem; min-height: 2.25rem; padding: .32rem .45rem; border-color: var(--control-border); background: #f4f7ef; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.actions button, .actions select { min-height: 2.25rem; border: 1px solid var(--control-border); border-radius: .4rem; padding: .3rem .6rem; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 620; }
+.actions select { flex: 1; width: auto; min-width: 6.1rem; }
+.actions .btn-up, .actions .btn-down { min-width: 2.25rem; font-size: 1.05rem; }
+.actions button:hover { background: #e5ece1; }
+.actions .btn-delete { border-color: #923e30; color: #842e23; background: #fff3ec; }
+.actions .btn-delete:hover { background: #f7ded3; }
+
+/* Adaptar només els textos i els botons del tutorial a la paleta del projecte. */
+.driver-popover.kanban-tour { border-radius: .8rem; color: var(--ink); background: var(--surface); }
+.kanban-tour .driver-popover-title { font-family: system-ui, sans-serif; color: var(--forest); }
+.kanban-tour .driver-popover-footer button { border-color: var(--control-border); border-radius: .4rem; text-shadow: none; }
+.kanban-tour .driver-popover-footer .driver-popover-next-btn { color: #fff; background: var(--green); }
+
+/* Reduir el nombre de columnes del formulari i del tauler quan hi ha menys espai. */
+@media (max-width: 850px) {
+  .board { gap: .6rem; }
+  .form-group { grid-template-columns: 1fr 1fr; }
+  .form-group .btn-primary { justify-self: start; }
+}
+
+@media (max-width: 680px) {
+  header { min-height: 4.4rem; gap: .5rem; }
+  .header-controls { gap: .35rem; }
+  .planner, .board { grid-template-columns: minmax(0, 1fr); }
+  .planner-intro > p { margin-bottom: 1.05rem; }
+}
+
+@media (max-width: 365px) {
+  header { padding-block: .75rem; }
+}
+
+/* Conservar els indicadors de focus i de columna en el mode de colors forçats. */
+@media (forced-colors: active) {
+  .column-header:focus-visible, #session-minutes:focus-visible, .planner-controls button:focus-visible { outline-color: Highlight; }
+  .column-header { border-bottom: 1px solid ButtonText; }
+  .status-dot { border-color: ButtonText; }
+}
+
+/* Els efectes se superposen al tauler sense interceptar la interacció. */
+.task-card.is-leaving {
+  position: fixed;
+  z-index: 9;
+  margin: 0;
+  pointer-events: none;
+}
+
+.task-firework {
+  position: fixed;
+  inset: 0;
+  z-index: 16;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.task-firework::backdrop { background: transparent; pointer-events: none; }
+
+.task-spark {
+  position: absolute;
+  display: block;
+  top: 50%;
+  left: 50%;
+  width: clamp(.32rem, 1vw, .62rem);
+  height: clamp(.85rem, 2.5vw, 1.75rem);
+  border-radius: 1rem;
+  color: #efa837;
+  background: currentColor;
+  box-shadow: 0 0 0 1px #594a36, 0 0 8px currentColor;
+}
+
+.task-spark-inner { height: clamp(.6rem, 1.65vw, 1.1rem); }
+.task-spark:nth-child(4n + 1) { color: #d8ecab; }
+.task-spark:nth-child(4n + 2) { color: #f99376; }
+.task-spark:nth-child(4n + 3) { color: #73baa1; }
+
+.page-footer {
+  margin-top: 2rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  text-align: center;
+  font-weight: 650;
+}
+
+/* Accés a les curiositats a la capçalera i finestra de lectura. */
+.curiosity-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem 1rem;
+  padding: .6rem .85rem;
+  margin-bottom: .85rem;
+  border: 1px solid var(--control-border);
+  border-radius: .7rem;
+  color: var(--forest);
+  background: #edf1e5;
+}
+
+#curiosity-status { font-size: .88rem; }
+#board-celebration { font-family: Georgia, serif; font-size: 1.45rem; margin-bottom: .2rem; }
+#curiosity-open, .curiosity-close button {
+  padding: .52rem .8rem;
+  border-radius: .52rem;
+  border: 1px solid var(--forest);
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 750;
+}
+#curiosity-open:disabled { cursor: default; background: #e1e7dd; color: #45564b; border-style: dashed; }
+
+#curiosity-dialog {
+  width: min(35rem, calc(100% - 2rem));
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--forest);
+  border-radius: 1.05rem;
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1.55;
+}
+#curiosity-dialog::backdrop { background: rgb(15 35 26 / 65%); }
+.curiosity-close { display: flex; justify-content: flex-end; margin-bottom: .45rem; }
+#curiosity-title { font-family: Georgia, serif; font-size: clamp(1.6rem, 4vw, 2.35rem); margin-bottom: .55rem; line-height: 1.08; }
+#curiosity-question { margin: .8rem 0; padding: .6rem .75rem; border-left: 4px solid var(--green); background: #edf1e5; font-weight: 650; }
+#curiosity-more { margin: .85rem 0; color: var(--muted); }
+#curiosity-more summary { cursor: pointer; font-weight: 700; }
+#curiosity-extract { margin: .4rem 0; overflow-wrap: anywhere; }
+#curiosity-source { color: var(--green); font-weight: 700; }
+
+/* Compte enrere. Les xifres tenen amplada constant per evitar salts en canviar de segon. */
+.session-timer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  padding: .8rem 1rem;
+  border: 1px solid #779081;
+  border-radius: .75rem;
+  background: #214434;
+}
+.session-timer h3 { font-size: .96rem; }
+#timer-status { color: #e5eee2; font-size: .85rem; margin-top: .15rem; }
+#timer-display { font-size: clamp(1.65rem, 3.2vw, 2.4rem); font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.timer-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.timer-actions button {
+  padding: .5rem .78rem;
+  border-radius: .52rem;
+  border: 1px solid #cbd9bf;
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 750;
+}
+.timer-actions #timer-clear { background: transparent; color: #fff; }
+.timer-actions button:disabled { cursor: default; color: #e5eee2; background: #355443; border-style: dashed; }
+.timer-actions button:focus-visible { outline-color: var(--lime); }
+
+.kanban-tour .driver-popover-progress-text { color: var(--green); font-weight: 750; }
+.kanban-tour .driver-popover-description { line-height: 1.5; }
+
+/* Notificació flotant de curiositats amb accions de lectura i tancament. */
+.curiosity-toast {
+  position: fixed;
+  right: clamp(.65rem, 3vw, 1.5rem);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  max-width: calc(100% - 1.3rem);
+  padding: .7rem;
+  border: 2px solid #a4bc74;
+  border-radius: .8rem;
+  background: var(--forest);
+  color: #fff;
+  box-shadow: 0 8px 28px rgb(15 35 26 / 34%);
+}
+.curiosity-toast button, .finish-actions form button {
+  min-height: 2.35rem;
+  padding: .42rem .65rem;
+  border: 1px solid var(--forest);
+  border-radius: .45rem;
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 750;
+}
+.curiosity-toast #curiosity-toast-dismiss {
+  min-width: 2.35rem;
+  border-color: #a4bc74;
+  background: transparent;
+  color: #fff;
+  font-size: 1.15rem;
+}
+.curiosity-toast button:focus-visible { outline-color: var(--lime); }
+
+/* Finestra centrada de finalització del tauler. El fons enfosquit la separa del contingut de darrere. */
+#board-finished-dialog {
+  width: min(31rem, calc(100% - 2rem));
+  padding: clamp(1.25rem, 4vw, 2.4rem);
+  border: 2px solid var(--green);
+  border-radius: 1.2rem;
+  color: var(--forest);
+  background: var(--surface);
+  text-align: center;
+}
+#board-finished-dialog::backdrop { background: rgb(15 35 26 / 69%); }
+.finish-emblem {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto .85rem;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--forest);
+  font-size: 2rem;
+  font-weight: 800;
+}
+#finished-title { font: 400 clamp(2rem, 5vw, 3rem)/1.05 Georgia, serif; }
+#finished-count { margin: .7rem 0 1.35rem; }
+.finish-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; }
+.finish-actions form button { background: var(--surface); }
+
+/* Resum de la sessió i estat del desament al navegador. */
+.save-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  margin: 0 0 .85rem;
+  padding: .7rem .85rem;
+  border: 1px solid #8c5208;
+  border-left: 5px solid #8c5208;
+  border-radius: .55rem;
+  background: #ffdc84;
+  color: #472a08;
+  font-size: .9rem;
+}
+.save-status strong {
+  padding: .2rem .55rem;
+  border-radius: .35rem;
+  color: #fff;
+  background: #693908;
+  font-weight: 750;
+}
+
+.session-end-cat {
+  display: block;
+  width: clamp(4.5rem, 20vw, 6rem);
+  height: auto;
+  margin: 0 auto .85rem;
+  border: 2px solid var(--green);
+  border-radius: 50%;
+}
+
+.plan-completed {
+  margin-top: .75rem;
+  padding-inline-end: calc(var(--completion-photo-width) + .75rem);
+  color: var(--forest);
+}
+
+/* La fotografia s’ajusta a l’alçada de la targeta sense intervenir en el càlcul de la mida. */
+.plan-completed img {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: clamp(.95rem, 2vw, 1.4rem);
+  width: auto;
+  max-width: var(--completion-photo-width);
+  height: calc(100% - 2rem);
+  max-height: 11rem;
+  transform: translateY(-50%);
+  object-fit: contain;
+  object-position: right center;
+  border-radius: .6rem;
+}
+
+.plan-completed-title { margin-bottom: .2rem; font: 400 clamp(1.12rem, 3vw, 1.65rem)/1.1 Georgia, serif; }
+.planner-result:has(.plan-completed:not([hidden])) #planner-summary { display: none; }
+
+#session-end-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: clamp(1.2rem, 4vw, 2.15rem);
+  border: 2px solid var(--green);
+  border-radius: 1.15rem;
+  background: var(--surface);
+  color: var(--forest);
+  text-align: center;
+}
+#session-end-dialog::backdrop { background: rgb(15 35 26 / 69%); }
+#session-end-title { font: 400 clamp(1.9rem, 5vw, 2.75rem)/1.1 Georgia, serif; }
+#session-end-summary { margin: .65rem 0 .9rem; line-height: 1.5; }
+#session-end-pending {
+  max-height: 10rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: .65rem .85rem .65rem 2rem;
+  background: #edf1e5;
+  border-radius: .65rem;
+  text-align: left;
+}
+#session-end-dialog .finish-actions { margin-top: 1rem; }
+
+.planner-intro a { color: var(--lime); font-weight: 700; text-underline-offset: .15em; }
+.planner-intro a:focus-visible { outline-color: var(--lime); }
+
+/* Selector de tasques. Mantenir el pressupost visible mentre es consulta la llista. */
+#plan-choice {
+  width: min(39rem, calc(100% - 2rem));
+  padding: clamp(1.1rem, 4vw, 2rem);
+  border: 2px solid var(--green);
+  border-radius: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+#plan-choice::backdrop { background: rgb(15 35 26 / 68%); }
+.plan-choice-head h2 { font: 400 clamp(1.75rem, 5vw, 2.45rem)/1.1 Georgia, serif; }
+.plan-choice-head p, .plan-choice-note { margin: .65rem 0; color: var(--muted); }
+.plan-choice-time {
+  padding: .7rem .8rem;
+  border-left: 4px solid var(--green);
+  border-radius: .4rem;
+  background: #edf1e5;
+  font-weight: 720;
+}
+.plan-choice-time.time-warning { border-color: #a3292d; background: #fbe9e8; color: #762022; }
+.plan-choice-tasks { max-height: min(38vh, 18rem); overflow: auto; padding: 0 .2rem; margin: .75rem 0; list-style: none; }
+.plan-choice-tasks li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem .6rem; border-bottom: 1px solid var(--border); }
+.plan-choice-tasks li:first-child { border-top: 1px solid var(--border); }
+.plan-choice-tasks li.choice-selected { background: #edf1e5; }
+.plan-choice-tasks li div { min-width: 0; overflow-wrap: anywhere; }
+.plan-choice-tasks li span { display: block; margin-top: .2rem; color: var(--muted); font-size: .87rem; }
+.plan-choice-tasks button {
+  flex: none;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--green);
+  border-radius: .5rem;
+  background: white;
+  color: var(--forest);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+.plan-choice-tasks button[aria-pressed="true"] { color: white; background: var(--green); }
+.plan-choice-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
+.plan-choice-actions button { min-height: 2.5rem; }
+.plan-choice-actions form button { background: var(--surface); color: var(--forest); border: 1px solid var(--control-border); border-radius: .5rem; padding: .5rem .75rem; }
+#plan-choice-start:disabled { color: #3d4d43; background: #e1e7dd; cursor: default; }
+#duration-help { color: var(--muted); font-size: .75rem; font-weight: 500; }
+.form-group { align-items: start; }
+.form-group .btn-primary { margin-top: 1.6rem; }
+@media (max-width: 850px) {
+  .form-group .btn-primary { margin-top: 0; }
+}
+
+.plan-choice-tasks .choice-state { display: inline; margin-left: .5rem; font-weight: 700; }
+
+/* Franja de progrés del tutorial i segell de tauler completat. */
+.tutorial-step-line {
+  display: block;
+  height: .25rem;
+  margin: .15rem 1.25rem .6rem 0;
+  border-radius: 1rem;
+  background: var(--green);
+  transform: scaleX(var(--step-progress));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.finish-line {
+  height: .25rem;
+  width: min(6rem, 65%);
+  margin: 0 auto .8rem;
+  border-radius: 1rem;
+  background: var(--green);
+}
+
+/* Mostrar l’ajuda al costat del formulari, sense tapar els camps quan hi ha poc espai. */
+.task-entry-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-bottom: .85rem;
+}
+
+.task-entry-heading h2 { margin: 0; }
+.start-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .65rem;
+  max-width: 100%;
+  padding: .4rem .5rem .4rem .7rem;
+  border: 1px solid var(--control-border);
+  border-radius: .55rem;
+  background: #edf1e5;
+  color: var(--forest);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+#start-help-button {
+  min-height: 2.5rem;
+  padding: .45rem .7rem;
+  border: 1px solid var(--forest);
+  border-radius: .4rem;
+  background: var(--lime);
+  color: var(--forest);
+  font-weight: 750;
+}
+
+#start-help-button:hover { background: #c4df89; }
